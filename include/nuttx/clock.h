@@ -34,6 +34,8 @@
 #include <stdint.h>
 #include <time.h>
 
+#include <stdbool.h>
+
 #include <nuttx/compiler.h>
 #include <nuttx/lib/math32.h>
 
@@ -456,6 +458,28 @@ extern "C"
    (ts1)->tv_nsec - (ts2)->tv_nsec)
 
 /****************************************************************************
+ * Name: clock_timespec_validate
+ *
+ * Description:
+ *   Validate that a timespec has legal values.
+ *
+ * Input Parameters:
+ *   ts - Pointer to the timespec to validate.
+ *
+ * Returned Value:
+ *   true if the timespec is valid, false otherwise.
+ *
+ ****************************************************************************/
+
+static inline_function
+bool clock_timespec_validate(FAR const struct timespec *ts)
+{
+  DEBUGASSERT(ts);
+  return ts->tv_sec >= 0 && ts->tv_nsec >= 0 &&
+         ts->tv_nsec < NSEC_PER_SEC;
+}
+
+/****************************************************************************
  * Name: clock_abstime2ticks
  *
  * Description:
@@ -629,6 +653,26 @@ time_t clock_calendar2utc(int year, int month, int day);
 
 #ifdef CONFIG_RTC
 void clock_synchronize(FAR const struct timespec *tp);
+#endif
+
+/****************************************************************************
+ * Name:  clock_synchronize_monotonic
+ *
+ * Description:
+ *   Synchronize the system boottime with remote hardware server.
+ *
+ * Input Parameters:
+ *   tp: boot time should be synced.
+ *
+ * Returned Value:
+ *   None
+ *
+ * Assumptions:
+ *
+ ****************************************************************************/
+
+#ifndef CONFIG_CLOCK_TIMEKEEPING
+void clock_synchronize_monotonic(FAR const struct timespec *tp);
 #endif
 
 /****************************************************************************

@@ -288,6 +288,18 @@ config ARCH_BOARD_EFM32GG_STK3700
 	---help---
 		This option selects the EFM32 Giant Gecko Starter Kit (EFM32GG-STK3700).
 
+config ARCH_BOARD_XG24_EK2703A
+	bool "Silicon Labs EFR32xG24 Explorer Kit (xG24-EK2703A)"
+	depends on ARCH_CHIP_EFR32MG24B210F1536IM48
+	select ARCH_HAVE_LEDS
+	select ARCH_HAVE_BUTTONS
+	select ARCH_HAVE_IRQBUTTONS if EFR32_GPIO_IRQ
+	---help---
+		This option selects the Silicon Labs EFR32xG24 Explorer Kit
+		(xG24-EK2703A, board BRD2703A) with an EFR32MG24B210F1536IM48
+		(Cortex-M33, 1536 KB flash, 256 KB RAM), an on-board J-Link
+		debugger with a virtual COM port, two LEDs and two buttons.
+
 config ARCH_BOARD_EKKLM3S9B96
 	bool "TI/Stellaris EKK-LM3S9B96"
 	depends on ARCH_CHIP_LM3S9B96
@@ -718,6 +730,18 @@ config ARCH_BOARD_ESP32S3_TOUCH_LCD_7
 		The Waveshare ESP32-S3-Touch-LCD-7 board features the ESP32-S3
 		CPU with dual Xtensa LX7 cores, 7" LCD with Touchscreen, CAN,
 		RS485, USB, etc.
+
+config ARCH_BOARD_ESP32S3_TOUCH_AMOLED_216
+	bool "Waveshare ESP32-S3-Touch-AMOLED-2.16"
+	depends on ARCH_CHIP_ESP32S3WROOM1N16R8
+	select ARCH_HAVE_BUTTONS
+	select ARCH_HAVE_IRQBUTTONS if ESPRESSIF_GPIO_IRQ
+	---help---
+		The Waveshare ESP32-S3-Touch-AMOLED-2.16 board features the
+		ESP32-S3R8 (8MB octal PSRAM) with 16MB flash, a 2.16" 480x480 QSPI
+		AMOLED (CO5300) with capacitive touch (CST9220), an AXP2101 PMIC,
+		a QMI8658 IMU, a PCF85063 RTC, an ES8311 codec, an ES7210 ADC with
+		two microphones, a speaker amplifier and a microSD card slot.
 
 config ARCH_BOARD_ESP32S3_WS_LCD128
 	bool "WaveShare ESP32-S3-(Touch)-LCD-1.28"
@@ -4090,6 +4114,14 @@ config ARCH_BOARD_PHY6222
 	---help---
 		none
 
+config ARCH_BOARD_APPLE_IPOD_VIDEO
+	bool "Apple iPod Video (5G and 5.5G)"
+	depends on ARCH_CHIP_PP502X
+	---help---
+		The Apple iPod Video, 5th generation and 5.5G (model A1136), with a
+		PortalPlayer PP502x and 32 MiB or 64 MiB of SDRAM.  The console is
+		UART0 on the dock connector.
+
 config ARCH_BOARD_XX3803
 	bool "Sparc Bm3803 XX3803 Board"
 	depends on ARCH_CHIP_BM3803
@@ -4252,6 +4284,7 @@ config ARCH_BOARD
 	default "eagle100"                     if ARCH_BOARD_EAGLE100
 	default "efm32-g8xx-stk"               if ARCH_BOARD_EFM32G8XXSTK
 	default "efm32gg-stk3700"              if ARCH_BOARD_EFM32GG_STK3700
+	default "xg24-ek2703a"                 if ARCH_BOARD_XG24_EK2703A
 	default "ekk-lm3s9b96"                 if ARCH_BOARD_EKKLM3S9B96
 	default "elegoo-mega2560r3"            if ARCH_BOARD_ELEGOO_MEGA2560R3
 	default "emw3162"                      if ARCH_BOARD_EMW3162
@@ -4289,6 +4322,7 @@ config ARCH_BOARD
 	default "esp32s3-korvo-2"              if ARCH_BOARD_ESP32S3_KORVO_2
 	default "lckfb-szpi-esp32s3"           if ARCH_BOARD_ESP32S3_LCKFB_SZPI
 	default "esp32s3-touch-lcd7"           if ARCH_BOARD_ESP32S3_TOUCH_LCD_7
+	default "esp32s3-touch-amoled-216"     if ARCH_BOARD_ESP32S3_TOUCH_AMOLED_216
 	default "esp32s3-ws-lcd128"            if ARCH_BOARD_ESP32S3_WS_LCD128
 	default "esp32c6-devkitc"              if ARCH_BOARD_ESP32C6_DEVKITC
 	default "esp32c6-devkitm"              if ARCH_BOARD_ESP32C6_DEVKITM
@@ -4647,6 +4681,7 @@ config ARCH_BOARD
 	default "zp214xpa"                     if ARCH_BOARD_ZP214XPA
 	default "zkit-arm-1769"                if ARCH_BOARD_ZKITARM
 	default "phy6222"                      if ARCH_BOARD_PHY6222
+	default "apple-ipod-video"             if ARCH_BOARD_APPLE_IPOD_VIDEO
 	default "sim"                          if ARCH_BOARD_SIM
 	default "moxa"                         if ARCH_BOARD_MOXA
 	default "n32h762iil7"                  if ARCH_BOARD_N32H762IIL7
@@ -4734,6 +4769,9 @@ source "boards/arm/efm32/efm32-g8xx-stk/Kconfig"
 endif
 if ARCH_BOARD_EFM32GG_STK3700
 source "boards/arm/efm32/efm32gg-stk3700/Kconfig"
+endif
+if ARCH_BOARD_XG24_EK2703A
+source "boards/arm/efr32/xg24-ek2703a/Kconfig"
 endif
 if ARCH_BOARD_OLIMEX_EFM32G880F128_STK
 source "boards/arm/efm32/olimex-efm32g880f128-stk/Kconfig"
@@ -5771,6 +5809,9 @@ endif
 if ARCH_BOARD_ESP32S3_TOUCH_LCD_7
 source "boards/xtensa/esp32s3/esp32s3-touch-lcd7/Kconfig"
 endif
+if ARCH_BOARD_ESP32S3_TOUCH_AMOLED_216
+source "boards/xtensa/esp32s3/esp32s3-touch-amoled-216/Kconfig"
+endif
 if ARCH_BOARD_ESP32S3_WS_LCD128
 source "boards/xtensa/esp32s3/esp32s3-ws-lcd128/Kconfig"
 endif
@@ -5914,6 +5955,9 @@ source "boards/risc-v/gd32vw55x/gd32vw553-hmq/Kconfig"
 endif
 if ARCH_BOARD_PHY6222
 source "boards/arm/phy62xx/phy6222/Kconfig"
+endif
+if ARCH_BOARD_APPLE_IPOD_VIDEO
+source "boards/arm/pp502x/apple-ipod-video/Kconfig"
 endif
 if ARCH_BOARD_XX3803
 source "boards/sparc/bm3803/xx3803/Kconfig"

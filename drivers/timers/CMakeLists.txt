@@ -57,6 +57,10 @@ if(CONFIG_RTC_DSXXXX)
   list(APPEND SRCS ds3231.c)
 endif()
 
+if(CONFIG_RTC_PCF85063)
+  list(APPEND SRCS pcf85063.c)
+endif()
+
 if(CONFIG_RTC_PCF85263)
   list(APPEND SRCS pcf85263.c)
 endif()
@@ -152,6 +156,10 @@ endif()
 
 if(CONFIG_PTP_PPS)
   list(APPEND SRCS ptp_pps.c)
+endif()
+
+if(CONFIG_RPMSG_BOOTTIME)
+  list(APPEND SRCS rpmsg_boottime.c)
 endif()
 
 target_sources(drivers PRIVATE ${SRCS})
