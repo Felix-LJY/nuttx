@@ -485,6 +485,37 @@ config DS3231_I2C_FREQUENCY
 
 endif # RTC_DSXXXX
 
+config RTC_PCF85063
+	bool "PCF85063 RTC Driver"
+	default n
+	select I2C
+	select RTC_DATETIME
+	depends on RTC_EXTERNAL
+	---help---
+		Enables support for the NXP PCF85063A/PCF85063TP I2C RTC.
+
+		The chip is used in 24-hour mode.  It stores two digits of
+		year, so only dates from 2000 to 2099 are supported.  Reading
+		the time fails with -ENODATA while the oscillator stop flag is
+		set (the time was lost); setting the time clears the flag.
+
+		The alarm and timer functions of the PCF85063A are not
+		implemented.
+
+if RTC_PCF85063
+
+config PCF85063_I2C_ADDRESS
+	hex "PCF85063 I2C address"
+	default 0x51
+	range 0x08 0x77
+
+config PCF85063_I2C_FREQUENCY
+	int "PCF85063 I2C frequency"
+	default 400000
+	range 1 400000
+
+endif # RTC_PCF85063
+
 config RTC_PCF85263
 	bool "PCF85263 RTC Driver"
 	default n
@@ -945,5 +976,28 @@ config PTP_PPS_FAKE_DEVNO
 	depends on PTP_PPS_FAKE
 
 endif # PTP_PPS
+config RPMSG_BOOTTIME
+	bool "Sync boot time by rpmsg"
+	depends on RPMSG
+	---help---
+		Client requests time from remote proc to sync monotonic clock.
+
+if RPMSG_BOOTTIME
+
+config RPMSG_BOOTTIME_SERVER_NAME
+	string "The name of boottime Rpmsg server"
+	---help---
+		The proc name of boottime server. Client requests time from
+		specified name of remote proc.
+
+config RPMSG_BOOTTIME_SETTIME_THRESHOLD_MS
+	int "The boottime threshold for changing system time (ms)"
+	default 500
+
+config RPMSG_BOOTTIME_DELAY_REQ_INTERVAL
+	int "The interval of delay request (s)"
+	default 600
+
+endif # RPMSG_BOOTTIME
 
 endmenu # Timer Driver Support
