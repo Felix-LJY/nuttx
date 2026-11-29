@@ -280,6 +280,45 @@
 #define GPIO_I2C2_SCL_GPIO  (GPIO_OUTPUT | GPIO_FLOAT | GPIO_OPENDRAIN | GPIO_PORTB | GPIO_PIN10)  /* PB10 */
 #define GPIO_I2C2_SDA_GPIO  (GPIO_OUTPUT | GPIO_FLOAT | GPIO_OPENDRAIN | GPIO_PORTB | GPIO_PIN11)  /* PB11 */
 
+/* SPI1-SPI3 GPIO pin definitions.  SPI1_MOSI is on a pin the chip shares
+ * with I2S1: SPI1_REMAP selects the SPI function on it.  SPI3 only sends
+ * through the 5 V level shifter and has no MISO.
+ */
+
+#define GPIO_SPI1_SCK    (GPIO_SPI1_SCK_0)   /* PA5  */
+#define GPIO_SPI1_MISO   (GPIO_SPI1_MISO_2)  /* PB4  */
+#define GPIO_SPI1_MOSI   (GPIO_SPI1_MOSI_2)  /* PB5  */
+#define SPI1_REMAP       (N32_AFIO_RMP_CFG_SPI1SEL)
+
+#define GPIO_SPI2_SCK    (GPIO_SPI2_SCK_1)   /* PB13 */
+#define GPIO_SPI2_MISO   (GPIO_SPI2_MISO_0)  /* PC2  */
+#define GPIO_SPI2_MOSI   (GPIO_SPI2_MOSI_1)  /* PC3  */
+
+#define GPIO_SPI3_SCK    (GPIO_SPI3_SCK_1)   /* PD7  */
+#define GPIO_SPI3_MISO   (0)                 /* none */
+#define GPIO_SPI3_MOSI   (GPIO_SPI3_MOSI_2)  /* PD6  */
+
+/* The chip selects of the SPI devices, driven by n32_spiNselect() */
+
+#define GPIO_SPI1_CS     (GPIO_OUTPUT | GPIO_FLOAT | GPIO_PORTA | GPIO_PIN4)   /* PA4  */
+#define GPIO_SPI2_CS     (GPIO_OUTPUT | GPIO_FLOAT | GPIO_PORTB | GPIO_PIN12)  /* PB12 */
+#define GPIO_SPI3_CS     (GPIO_OUTPUT | GPIO_FLOAT | GPIO_PORTD | GPIO_PIN4)   /* PD4  */
+
+/* Data ready line of the SC7U22 on SPI2, INT1 of the chip */
+
+#define GPIO_SC7U22_INT1 (GPIO_INPUT | GPIO_FLOAT | GPIO_PORTE | GPIO_PIN4)    /* PE4 */
+
+/* Data ready line of the QMI8658B on SPI1, INT2 of the chip */
+
+#define GPIO_QMI8658B_INT2 (GPIO_INPUT | GPIO_FLOAT | GPIO_PORTC | GPIO_PIN5)  /* PC5 */
+
+/* Interrupt line of the SPA06-003 on I2C2, the SDO pin of the chip.  It
+ * is pulled high for the address 0x77, which makes the interrupt active
+ * low.
+ */
+
+#define GPIO_SPA06_INT (GPIO_INPUT | GPIO_PULLUP | GPIO_PORTE | GPIO_PIN2)    /* PE2 */
+
 /* DMA mappings */
 #define DMAMAP_USART1_TX (DMAMAP_DMA1_USART1_TX)
 #define DMAMAP_USART1_RX (DMAMAP_DMA1_USART1_RX)

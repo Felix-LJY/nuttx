@@ -277,6 +277,18 @@ int n32_bringup(void)
   n32_i2c_setup();
 #endif
 
+#ifdef CONFIG_N32H7_SPI
+  /* Register the SPI buses */
+
+  n32_spidev_initialize();
+#endif
+
+#ifdef HAVE_N32_SENSORS
+  /* Register the sensors */
+
+  n32_sensors_initialize();
+#endif
+
 #ifdef RTC_I2C_BUS
   /* Start the system clock from the RTC */
 

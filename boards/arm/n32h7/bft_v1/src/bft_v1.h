@@ -195,13 +195,33 @@ int n32_bringup(void);
  * Name: n32_spidev_initialize
  *
  * Description:
- *   Called to configure SPI chip select GPIO pins for the
- *   Nucleo-H743ZI board.
+ *   Deselect the SPI devices and register the SPI buses.  Called from
+ *   n32_bringup().
  *
  ****************************************************************************/
 
 #ifdef CONFIG_N32H7_SPI
 void n32_spidev_initialize(void);
+#endif
+
+/* At least one sensor driver is enabled */
+
+#if defined(CONFIG_SENSORS_QMI8658B) || defined(CONFIG_SENSORS_SC7U22) || \
+    defined(CONFIG_SENSORS_SPA06) || defined(CONFIG_SENSORS_QMC6309)
+#  define HAVE_N32_SENSORS 1
+#endif
+
+/****************************************************************************
+ * Name: n32_sensors_initialize
+ *
+ * Description:
+ *   Register the sensors on the board.  Called from n32_bringup() once
+ *   the buses exist.
+ *
+ ****************************************************************************/
+
+#ifdef HAVE_N32_SENSORS
+void n32_sensors_initialize(void);
 #endif
 
 /****************************************************************************
