@@ -5059,6 +5059,12 @@ endif
 if ARCH_BOARD_MOXA
 source "boards/arm/moxart/moxa/Kconfig"
 endif
+if ARCH_BOARD_BFT_V1
+source "boards/arm/n32h7/bft_v1/Kconfig"
+endif
+if ARCH_BOARD_N32H762IIL7
+source "boards/arm/n32h7/n32h762iil7/Kconfig"
+endif
 if ARCH_BOARD_NRF52_FEATHER
 source "boards/arm/nrf52/nrf52-feather/Kconfig"
 endif
