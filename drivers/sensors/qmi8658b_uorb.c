@@ -139,6 +139,19 @@
 #define ACCEL_TURN_ON           (3 * 1000)
 #define SETTLE_SAMPLES          3
 
+/* How long the gyroscope at least runs once it was started, before it is
+ * stopped again.  Measured on the bench: stopped within 19 ms of its
+ * start, the chip takes the next start of both sensors as if it came from
+ * the gyroscope alone, without the way through the off state, and from
+ * then on gives no samples with the accelerometer enabled alone, until its
+ * gyroscope ran again or the chip was reset.  The accelerometer does not
+ * do that.  A rate change and the state queries before a subscription stop
+ * the chip that early.  The tick is added so that the wait is never too
+ * short.
+ */
+
+#define GYRO_MIN_ON_TICKS       (USEC2TICK(100 * 1000) + 3)
+
 /****************************************************************************
  * Private Types
  ****************************************************************************/
@@ -187,6 +200,8 @@ struct qmi8658b_dev_s
                                       * the ISR */
   clock_t offtick;                  /* System tick from which the sensors can
                                       * be enabled again */
+  clock_t ontick;                   /* System tick at which the gyroscope was
+                                      * started, see GYRO_MIN_ON_TICKS */
   clock_t validtick;                /* System tick from which the samples of
                                       * the chip are measurements */
   uint32_t period;                  /* Period of the output data rate the
@@ -294,6 +309,26 @@ static const struct sensor_ops_s g_sensor_ops =
  ****************************************************************************/
 
 /****************************************************************************
+ * Name: qmi8658b_bus
+ *
+ * Description:
+ *   Bring the bus into the state the chip takes, for every transfer: the
+ *   bus is shared, and whoever used it last, the spi tool for one, leaves
+ *   its settings behind.  At the 586 kHz that a request of 1 MHz gives,
+ *   the chip answered reads but took none of the writes.
+ *
+ ****************************************************************************/
+
+static void qmi8658b_bus(FAR struct qmi8658b_dev_s *priv)
+{
+  /* The chip takes SPI mode 0 and mode 3 */
+
+  SPI_SETMODE(priv->spi, SPIDEV_MODE0);
+  SPI_SETBITS(priv->spi, 8);
+  SPI_SETFREQUENCY(priv->spi, CONFIG_QMI8658B_SPI_FREQUENCY);
+}
+
+/****************************************************************************
  * Name: qmi8658b_read
  *
  * Description:
@@ -307,6 +342,7 @@ static int qmi8658b_read(FAR struct qmi8658b_dev_s *priv, uint8_t regaddr,
   uint8_t cmd = READ_FLAG | regaddr;
 
   SPI_LOCK(priv->spi, true);
+  qmi8658b_bus(priv);
   SPI_SELECT(priv->spi, 0, true);
   SPI_SNDBLOCK(priv->spi, &cmd, 1);
   SPI_RECVBLOCK(priv->spi, buffer, buflen);
@@ -332,6 +368,7 @@ static int qmi8658b_write(FAR struct qmi8658b_dev_s *priv, uint8_t regaddr,
   buf[1] = regval;
 
   SPI_LOCK(priv->spi, true);
+  qmi8658b_bus(priv);
   SPI_SELECT(priv->spi, 0, true);
   SPI_SNDBLOCK(priv->spi, buf, sizeof(buf));
   SPI_SELECT(priv->spi, 0, false);
@@ -484,8 +521,8 @@ qmi8658b_rate(FAR struct qmi8658b_dev_s *priv, uint8_t on, bool accel,
  *   locking of the chip, it left the accelerometer silent once it was
  *   enabled alone, until the chip was reset, in every try on the bench,
  *   while starting the sensors from off never failed.  A gyroscope that
- *   is started again right away does not have to wake up from cold: it
- *   gave samples a few milliseconds after such a start.
+ *   is started again soon after it was stopped does not have to wake up
+ *   from cold: it gave samples a few milliseconds after such a start.
  *
  *   The samples of the chip are not measurements until its sensors have
  *   run for their turn-on time and three more samples, those are left
@@ -530,6 +567,11 @@ static int qmi8658b_apply(FAR struct qmi8658b_dev_s *priv, uint8_t on,
 
   if (ret == OK)
     {
+      if ((on & CTRL7_GYR_EN) != 0)
+        {
+          priv->ontick = clock_systime_ticks();
+        }
+
       priv->on     = on;
       priv->odr    = rate->odr;
       priv->period = rate->period;
@@ -557,10 +599,22 @@ static int qmi8658b_stop(FAR struct qmi8658b_dev_s *priv)
 {
   uint8_t last;
   uint8_t reg;
+  clock_t ticks;
   int ret = OK;
 
   if (priv->on != 0)
     {
+      /* The gyroscope runs for GYRO_MIN_ON_TICKS before it is stopped */
+
+      if ((priv->on & CTRL7_GYR_EN) != 0)
+        {
+          ticks = priv->ontick + GYRO_MIN_ON_TICKS - clock_systime_ticks();
+          if (ticks > 0)
+            {
+              nxsched_usleep((useconds_t)ticks * USEC_PER_TICK);
+            }
+        }
+
       ret = qmi8658b_write(priv, QMI8658B_CTRL7, CTRL7_SYNC);
       if (ret == OK)
         {
@@ -1001,12 +1055,6 @@ int qmi8658b_register(FAR struct spi_dev_s *spi, uint8_t devno,
   priv->gyro.en        = CTRL7_GYR_EN;
 
   nxmutex_init(&priv->lock);
-
-  /* The chip takes SPI mode 0 and mode 3 */
-
-  SPI_SETMODE(spi, SPIDEV_MODE0);
-  SPI_SETBITS(spi, 8);
-  SPI_SETFREQUENCY(spi, CONFIG_QMI8658B_SPI_FREQUENCY);
 
   /* The chip keeps its registers across a reset of the MCU, so start from
    * the defaults.

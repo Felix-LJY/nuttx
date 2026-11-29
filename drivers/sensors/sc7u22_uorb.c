@@ -227,6 +227,23 @@ static const struct sensor_ops_s g_sensor_ops =
  ****************************************************************************/
 
 /****************************************************************************
+ * Name: sc7u22_bus
+ *
+ * Description:
+ *   Bring the bus into the state the chip takes, for every transfer: the
+ *   bus is shared, and whoever used it last, the spi tool for one, leaves
+ *   its settings behind.
+ *
+ ****************************************************************************/
+
+static void sc7u22_bus(FAR struct sc7u22_dev_s *dev)
+{
+  SPI_SETMODE(dev->spi, SPIDEV_MODE3);
+  SPI_SETBITS(dev->spi, 8);
+  SPI_SETFREQUENCY(dev->spi, CONFIG_SC7U22_SPI_FREQUENCY);
+}
+
+/****************************************************************************
  * Name: sc7u22_read
  *
  * Description:
@@ -240,6 +257,7 @@ static int sc7u22_read(FAR struct sc7u22_dev_s *dev, uint8_t regaddr,
   uint8_t cmd = SC7U22_READ | regaddr;
 
   SPI_LOCK(dev->spi, true);
+  sc7u22_bus(dev);
   SPI_SELECT(dev->spi, 0, true);
   SPI_SNDBLOCK(dev->spi, &cmd, 1);
   SPI_RECVBLOCK(dev->spi, buffer, buflen);
@@ -265,6 +283,7 @@ static int sc7u22_write(FAR struct sc7u22_dev_s *dev, uint8_t regaddr,
   buf[1] = regval;
 
   SPI_LOCK(dev->spi, true);
+  sc7u22_bus(dev);
   SPI_SELECT(dev->spi, 0, true);
   SPI_SNDBLOCK(dev->spi, buf, sizeof(buf));
   SPI_SELECT(dev->spi, 0, false);
@@ -759,10 +778,6 @@ int sc7u22_register(FAR struct spi_dev_s *spi, uint8_t devno,
   dev->gyro.startup   = GYR_STARTUP;
 
   nxmutex_init(&dev->lock);
-
-  SPI_SETMODE(spi, SPIDEV_MODE3);
-  SPI_SETBITS(spi, 8);
-  SPI_SETFREQUENCY(spi, CONFIG_SC7U22_SPI_FREQUENCY);
 
   /* The chip keeps its registers across a reset of the MCU, so start from
    * the defaults.
